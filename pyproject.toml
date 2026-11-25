@@ -1,12 +1,16 @@
 [project]
 name = "dgm-arca"
 version = "0.1.0"
-description = "ARCA: Agente con Razonamiento, Conocimiento y Acción. Práctica final de Modelos Generativos Profundos (MIA, ICAI)."
+description = "ARCA: an LLM agent for EU preferential rules of origin (reasoning with GRPO, tool use, RAG and a ReAct loop on Qwen3-1.7B)."
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Equipo docente de Modelos Generativos Profundos, ICAI" }]
+authors = [
+    { name = "Enrique Fernández-Baíllo Rodríguez de Tembleque" },
+    { name = "Jacobo Banús Bertram" },
+    { name = "Xabier Albizu Arias" },
+]
 dependencies = [
     "pydantic>=2.11",
     "fastapi>=0.115",
