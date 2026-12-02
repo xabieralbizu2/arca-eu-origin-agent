@@ -41,14 +41,33 @@ AGREEMENT_OF = {country: name for name, country in BY_COUNTRY.items()}
 # or classification of materials: no amount of parsing turns them into something the engine
 # can check. The rest are rules the engine almost understands, bar one condition.
 REASONS = (
-    ("manufacturing_process", ("knitting", "crocheting", "spinning", "weaving", "dyeing",
-                               "making-up", "making up", "extrusion", "chemical reaction",
-                               "purification", "isomer separation", "printing accompanied")),
+    (
+        "manufacturing_process",
+        (
+            "knitting",
+            "crocheting",
+            "spinning",
+            "weaving",
+            "dyeing",
+            "making-up",
+            "making up",
+            "extrusion",
+            "chemical reaction",
+            "purification",
+            "isomer separation",
+            "printing accompanied",
+        ),
+    ),
     ("condition", ("provided that",)),
     ("weight_limit", ("net weight", "weight of")),
-    ("specific_material_value", ("the value of non-originating materials of heading",
-                                 "the value of all the materials of chapter",
-                                 "the value of non-originating materials of chapter")),
+    (
+        "specific_material_value",
+        (
+            "the value of non-originating materials of heading",
+            "the value of all the materials of chapter",
+            "the value of non-originating materials of chapter",
+        ),
+    ),
     ("chapter_exclusion", ("except those of chapter", "from any other chapter")),
     ("exception", ("however,",)),
     ("material_must_originate", ("must be originating", "are originating")),
@@ -87,8 +106,9 @@ def measure(directory: Path = ROO_DIR) -> dict[str, Any]:
 
     for code, agreement, path in rule_files(directory):
         try:
-            parsed = parse_rules_of_origin(json.loads(path.read_text(encoding="utf-8")),
-                                           agreement, code)
+            parsed = parse_rules_of_origin(
+                json.loads(path.read_text(encoding="utf-8")), agreement, code
+            )
         except Exception as exc:  # noqa: BLE001 - a rule we cannot even parse is a finding
             failures += 1
             reasons[f"parse_error: {type(exc).__name__}"] += 1

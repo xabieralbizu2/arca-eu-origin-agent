@@ -48,6 +48,7 @@ def final_answer(answer: str) -> str:
     """
     return answer
 
+
 def knowledge_base():
     """The phase-3 retrievers, built once on first use (no generator model: the agent's
     brain reads the passages itself)."""
@@ -59,6 +60,7 @@ def knowledge_base():
         pipeline.load(generator=False)
         _knowledge_base = pipeline
     return _knowledge_base
+
 
 @tool
 def search_knowledge_base(query: str, top_k: int = 5) -> str:
@@ -81,9 +83,10 @@ def search_knowledge_base(query: str, top_k: int = 5) -> str:
         return "No passage found."
     return format_chunks(hits)
 
+
 def recover_untagged_call(
     raw: str, parsed: ParsedOutput, registry: ToolRegistry
-    ) -> tuple[str, ParsedOutput]:
+) -> tuple[str, ParsedOutput]:
     """A call written without the <tool_call> tags, as in "Action: {json}", becomes a call.
 
     The ReAct prompt says "Action:", and the base and thinking brains copy it and drop the
@@ -161,6 +164,7 @@ def where_json_breaks(raw: str) -> str:
             return f" (near: {near!r})"
     return ""
 
+
 # Arguments of an action that the user has to give: a value for them that does not appear
 # in the task was made up by the model (it invented REX numbers in three runs in a row).
 USER_GIVEN = {"issue_origin_statement": ("exporter_reference", "invoice_number", "exporter_name")}
@@ -179,6 +183,7 @@ def invented_arguments(name: str, arguments: dict, task: str) -> list[str]:
         and arguments[argument].strip()
         and _plain(arguments[argument]) not in _plain(task)
     ]
+
 
 def _amounts(text: str) -> set[float]:
     """Every number of the text, read with a decimal point and with a decimal comma
@@ -215,6 +220,7 @@ _HS_IN_TEXT = re.compile(r"\b(\d{4})[.\s]?(\d{2})\b(?!\s*(?:€|EUR|eur|euros))"
 
 def _hs6(code) -> str:
     return re.sub(r"\D", "", str(code or ""))[:6]
+
 
 def bom_problems(name: str, arguments: dict, task: str) -> list[str]:
     """Blocking problems of an evaluate_origin call: a material with the product's own HS code
@@ -295,6 +301,7 @@ def _transient(error: str) -> bool:
     service that did not answer (ServiceUnavailable, raised by tools._http_get)."""
     return error.startswith("time-out") or "ServiceUnavailable" in error
 
+
 def _payload_error(observation: str) -> str | None:
     """The 'error' of a step's observation (the phase-2 JSON, maybe after notes in brackets)."""
     start = observation.find("{")
@@ -314,6 +321,7 @@ def clean_answer(text: str) -> str:
     text = re.sub(r"^\s*</think>\s*", "", text)
     return re.sub(r"^\s*Final Answer\s*:\s*", "", text, flags=re.IGNORECASE).strip()
 
+
 # ---------------------------------------------------------------------------------- brains
 
 # The three brains share one backbone, so that only one thing changes between them:
@@ -328,10 +336,12 @@ def clean_answer(text: str) -> str:
 DEFAULT_MODEL = "Qwen/Qwen3-1.7B"
 DEFAULT_ADAPTER = "tool_use/weights/sft_think"
 
+
 @dataclass(frozen=True)
 class Brain:
-    adapter: bool   # LoRA adapter active
-    thinking: bool   # enable_thinking
+    adapter: bool  # LoRA adapter active
+    thinking: bool  # enable_thinking
+
 
 def brains_from_env() -> dict[str, Brain]:
     """``ARCA_AGENT_RLM_THINKING=0`` for an adapter trained without thinking (sft_nothink)."""
@@ -340,6 +350,7 @@ def brains_from_env() -> dict[str, Brain]:
         "thinking": Brain(adapter=False, thinking=True),
         "rlm": Brain(adapter=True, thinking=os.environ.get("ARCA_AGENT_RLM_THINKING", "1") == "1"),
     }
+
 
 @dataclass
 class ReActAgent:
@@ -366,7 +377,8 @@ class ReActAgent:
                 f"Phase 4 is disabled: ARCA_AGENT_MODEL is 'off'. Set it to a model id, "
                 f"e.g. {DEFAULT_MODEL}."
             )
-        agent = cls(model_id=model_id,
+        agent = cls(
+            model_id=model_id,
             # Empty or "none": no adapter at all (then brain="rlm" is refused).
             adapter_path=os.environ.get("ARCA_AGENT_ADAPTER", DEFAULT_ADAPTER),
             max_new_tokens=int(os.environ.get("ARCA_AGENT_MAX_NEW_TOKENS") or 0) or None,
@@ -384,7 +396,7 @@ class ReActAgent:
         if agent.adapter_path in ("", "none"):
             agent.adapter_path = None
         agent.registry.register(final_answer, search_knowledge_base)
-        knowledge_base() # build rag now since build time should not count as tool use time
+        knowledge_base()  # build rag now since build time should not count as tool use time
         agent.load()
         return agent
 
@@ -481,7 +493,8 @@ class ReActAgent:
                 except json.JSONDecodeError:
                     payload = {"result": message["content"]}
                 outcome = (
-                    f"error: {payload['error']}" if "error" in payload
+                    f"error: {payload['error']}"
+                    if "error" in payload
                     else f"ok: {json.dumps(payload.get('result'), ensure_ascii=False)}"
                 )
                 arguments = json.dumps(call.arguments, ensure_ascii=False) if call else "{}"
@@ -665,7 +678,9 @@ class ReActAgent:
                 else:
                     broken[error] = step
                 record = ToolCallRecord(
-                    name=call.name or "<invalid>", arguments=call.arguments, ok=False,
+                    name=call.name or "<invalid>",
+                    arguments=call.arguments,
+                    ok=False,
                     error=error,
                 )
             else:
@@ -820,9 +835,9 @@ class ReActAgent:
             if self.token_budget:  # 0: no compression
                 before = memory.tokens()
                 if memory.compress(self.summarize):
-                    steps[-1].observation += (
-                        f" [memory compressed: {before} -> {memory.tokens()} tokens]"
-                    )
+                    steps[
+                        -1
+                    ].observation += f" [memory compressed: {before} -> {memory.tokens()} tokens]"
                     # The stubs tell the model it may search again: that must not be refused
                     # as a repeated call.
                     done = {

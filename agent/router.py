@@ -139,7 +139,9 @@ def features(text: str) -> tuple[np.ndarray, np.ndarray]:
     """Hashed character 3-5-grams inside words and word 1-2-grams, L2-normalised."""
     norm = _normalise(text)
     words = re.findall(r"\w+|[¿?]", norm)
-    grams = [f"w:{w}" for w in words] + [f"b:{a} {b}" for a, b in zip(words, words[1:])]
+    grams = [f"w:{w}" for w in words] + [
+        f"b:{a} {b}" for a, b in zip(words, words[1:], strict=False)
+    ]
     for w in words:
         padded = f" {w} "
         grams += [f"c:{padded[i : i + n]}" for n in (3, 4, 5) for i in range(len(padded) - n + 1)]

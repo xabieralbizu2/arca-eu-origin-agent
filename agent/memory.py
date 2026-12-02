@@ -5,6 +5,7 @@ does not work: things in the middle get lost. ``ConversationMemory`` keeps the m
 list, counts tokens, and when the budget is exceeded it asks you (``summarize``) to
 compress the oldest turns into a summary that stays at the top of the conversation.
 """
+
 from __future__ import annotations
 
 import json

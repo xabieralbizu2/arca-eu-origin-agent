@@ -20,11 +20,12 @@ validate a JSON document against a schema, check that a date falls in a range.
 from __future__ import annotations
 
 import json
+import math
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
-import math
+
 from rlm.rewards import extract_answer, normalize_number
 
 

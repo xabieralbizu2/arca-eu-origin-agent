@@ -10,12 +10,12 @@ from agent.react_agent import (
     ReActAgent,
     _transient,
     bom_problems,
-    foreign_amounts,
-    unlisted_codes,
     clean_answer,
     final_answer,
+    foreign_amounts,
     invented_arguments,
     recover_untagged_call,
+    unlisted_codes,
 )
 from tool_use.parser import parse_tool_calls
 from tool_use.registry import ToolRegistry, tool
@@ -113,7 +113,10 @@ def test_codes_not_in_the_call_are_listed_and_prices_are_not():
     ]
     # A price that looks like a code is not a material the user listed.
     priced = TASK + " Otro gasto: 1200.50 €."
-    assert unlisted_codes("evaluate_origin", {**EVALUATION, "materials": [MOTOR, BLADES]}, priced) == []
+    assert (
+        unlisted_codes("evaluate_origin", {**EVALUATION, "materials": [MOTOR, BLADES]}, priced)
+        == []
+    )
 
 
 def test_invented_arguments_are_the_ones_not_in_the_task():

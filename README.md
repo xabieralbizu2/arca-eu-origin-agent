@@ -1,6 +1,17 @@
 # ARCA — Is my product "originating"?
 
+[![CI](https://github.com/xabieralbizu2/arca-eu-origin-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/xabieralbizu2/arca-eu-origin-agent/actions/workflows/ci.yml)
+![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%E2%80%933.12-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **An LLM agent that tells small EU exporters whether their product qualifies for reduced tariffs under an EU trade agreement, under which rule, and with what margin. It is built on a 1.7B open model and four layers: reasoning trained with RL, tool use, retrieval and an agent loop.**
+
+**Highlights**
+
+- **Reinforcement learning on a small model.** GRPO with verifiable rewards takes Qwen3-1.7B from 29.7% to 67.3% accuracy on unseen origin problems, 8.7 points above SFT alone (McNemar p = 0.004).
+- **Retrieval that knows which treaty it is reading.** With citations from 29 legal documents, it answers 49 of 58 regulation questions; without them, 0. Trade agreements share almost identical wording, so telling the retriever which agreement each passage belongs to mattered more than any other retrieval choice we measured: without that header, MRR drops from 0.72 to 0.44.
+- **Safety in code, not in the prompt.** The verdict always comes from a deterministic rules engine, never from the LLM, and guardrails in a hand-written tool loop took false statements on origin from 4 in the first version to 0 on the benchmark.
+- **A counter-intuitive result.** The model trained to reason was the worst agent: 15%, against 52% for the untrained model. What made a good agent was a tool-use SFT on top, plus guardrails and a knowledge router: from 40% to 60% on a 20-task benchmark.
 
 Team project for the *Deep Generative Models* course of the M.S. in Artificial Intelligence at ICAI (Universidad Pontificia Comillas), 2026. This is my fork of the team repository [jaymanatee/DGM-Eduardov2](https://github.com/jaymanatee/DGM-Eduardov2); see [Team and my contribution](#team-and-my-contribution). *[Versión en castellano](README.es.md)*
 

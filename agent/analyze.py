@@ -169,7 +169,8 @@ def load_runs(paths: list[Path]) -> dict[str, dict]:
 def configuration(run: str) -> str:
     """'eval_v1b:rlm' -> 'eval:rlm': the run without its TAG, to group repetitions."""
     stem, _, brain = run.partition(":")
-    return f"{re.sub(r'_v\w+$', '', stem)}:{brain}"
+    base = re.sub(r"_v\w+$", "", stem)  # outside the f-string: Python 3.11 has no \ inside one
+    return f"{base}:{brain}"
 
 
 def clean_successes(rows: list[dict]) -> int:
@@ -258,8 +259,16 @@ def report(runs: dict[str, dict]) -> str:
         "## Resumen",
         "",
         _table(
-            ["Ejecución", "Modelo", "Éxito", "Pasos", "Tokens", "s/tarea",
-             "Argumentos exactos", "Acierta con argumentos mal"],
+            [
+                "Ejecución",
+                "Modelo",
+                "Éxito",
+                "Pasos",
+                "Tokens",
+                "s/tarea",
+                "Argumentos exactos",
+                "Acierta con argumentos mal",
+            ],
             summary,
         ),  # fmt: skip
         "",
@@ -301,7 +310,8 @@ def report(runs: dict[str, dict]) -> str:
     out.append(_table(["Tarea", *[f"`{n}`" for n in names]], matrix))
     out += [
         "",
-        "✓/✗ éxito y número de pasos; ⚠ argumentos de `evaluate_origin` distintos de la referencia.",
+        "✓/✗ éxito y número de pasos; "
+        "⚠ argumentos de `evaluate_origin` distintos de la referencia.",
         "",
     ]
 
@@ -334,9 +344,14 @@ def report(runs: dict[str, dict]) -> str:
             _table(
                 ["Ejecución", "Compresiones", "Tokens antes (media)", "Después (media)"],
                 [
-                    [f"`{n}`", len(c), f"{sum(a for a, _ in c) / len(c):.0f}",
-                     f"{sum(b for _, b in c) / len(c):.0f}"]
-                    for n, c in memory.items() if c
+                    [
+                        f"`{n}`",
+                        len(c),
+                        f"{sum(a for a, _ in c) / len(c):.0f}",
+                        f"{sum(b for _, b in c) / len(c):.0f}",
+                    ]
+                    for n, c in memory.items()
+                    if c
                 ],  # fmt: skip
             )
         )
@@ -358,9 +373,7 @@ def report(runs: dict[str, dict]) -> str:
                 if k > 1
             )
             rows.append([f"`{n}`", f"{calls / steps:.2f}", multi if n in code else "-"])
-        out.append(
-            _table(["Ejecución", "Llamadas por paso", "Pasos con varias llamadas"], rows)
-        )
+        out.append(_table(["Ejecución", "Llamadas por paso", "Pasos con varias llamadas"], rows))
         out.append("")
     return "\n".join(out)
 
@@ -372,12 +385,12 @@ def main() -> None:
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--out", type=Path, default=REPORTS / "phase4_analysis.md")
     parser.add_argument(
-        "--repeated", metavar="TAG", help="add mean and range over the runs tagged TAG, TAGb, TAGc..."
+        "--repeated",
+        metavar="TAG",
+        help="add mean and range over the runs tagged TAG, TAGb, TAGc...",
     )
     args = parser.parse_args()
-    files = args.files or sorted(
-        p for p in REPORTS.glob("phase4_*.json") if "smoke" not in p.name
-    )
+    files = args.files or sorted(p for p in REPORTS.glob("phase4_*.json") if "smoke" not in p.name)
     if not files:
         parser.error("no reports/phase4_*.json yet")
     runs = load_runs(files)
