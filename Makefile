@@ -1,62 +1,56 @@
-# ARCA · atajos. Escribe `make` sin argumentos para ver la lista.
+# ARCA shortcuts. Run `make` with no arguments to list them.
 
 .DEFAULT_GOAL := help
 UV ?= uv
 
-help: ## Muestra esta ayuda
+help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
-setup: ## Instala todo en .venv con uv (fase 1 + RAG + agente + dev)
+setup: ## Install everything into .venv with uv (training, RAG, agent, dev)
 	$(UV) sync --extra train --extra rag --extra agent
 
-setup-min: ## Instala solo lo necesario para la API y los tests
+setup-min: ## Install only what the API and the tests need
 	$(UV) sync
 
-lock: ## Regenera uv.lock tras cambiar pyproject.toml
+lock: ## Regenerate uv.lock after changing pyproject.toml
 	$(UV) lock
 
-test: ## Ejecuta los tests
+test: ## Run the tests
 	$(UV) run pytest
 
-lint: ## Comprueba estilo con ruff
+lint: ## Check style with ruff
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
 
-format: ## Formatea el código con ruff
+format: ## Format the code with ruff
 	$(UV) run ruff format .
 	$(UV) run ruff check --fix .
 
-check-gpu: ## Diagnóstico de GPU y librerías
+check-gpu: ## Check the GPU and the libraries
 	$(UV) run arca-check-gpu
 
-smoke: ## Entrenamiento GRPO de prueba en GPU (10-15 min)
+smoke: ## Tiny GRPO training run on the GPU (10-15 min)
 	$(UV) run arca-smoke
 
-smoke-dry: ## Prueba de instalación en CPU con un modelo diminuto (~1 min)
+smoke-dry: ## Installation check on CPU with a tiny model (~1 min)
 	$(UV) run arca-smoke --dry-run
 
-api: ## Levanta la API en local con recarga automática
+api: ## Run the API locally with auto-reload
 	$(UV) run uvicorn api.app:app --host 0.0.0.0 --port 8000 --reload $$(test -f .env && echo --env-file .env)
 
-enunciado: ## Recompila docs/enunciado.pdf a partir del .tex
-	cd docs && pdflatex -interaction=nonstopmode enunciado.tex >/dev/null
-	cd docs && pdflatex -interaction=nonstopmode enunciado.tex >/dev/null
-	cd docs && rm -f enunciado.aux enunciado.log enunciado.out
-	@echo "docs/enunciado.pdf actualizado"
-
-build: ## Construye la imagen Docker
+build: ## Build the Docker image
 	docker compose build
 
-docker-check-gpu: ## Diagnóstico de GPU dentro del contenedor
+docker-check-gpu: ## Check the GPU inside the container
 	docker compose run --rm check-gpu
 
-docker-smoke: ## Smoke test dentro del contenedor
+docker-smoke: ## Smoke test inside the container
 	docker compose run --rm smoke
 
-docker-api: ## API dentro del contenedor
+docker-api: ## Run the API inside the container
 	docker compose up api
 
-shell: ## Shell interactiva con GPU dentro del contenedor
+shell: ## Interactive shell with GPU inside the container
 	docker compose run --rm train
 
-.PHONY: help setup setup-min lock test lint format check-gpu smoke smoke-dry api enunciado build docker-check-gpu docker-smoke docker-api shell
+.PHONY: help setup setup-min lock test lint format check-gpu smoke smoke-dry api build docker-check-gpu docker-smoke docker-api shell

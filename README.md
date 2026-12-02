@@ -37,7 +37,7 @@ ARCA:  Yes. They don't meet the change-of-heading rule, because the Chinese cell
 
 ## Demo
 
-![ARCA demo](demo.gif)
+![ARCA demo](docs/demo.gif)
 
 With the API running (see below), `demo.py` walks through the four phases in the terminal, against the real API (in Spanish):
 
@@ -130,6 +130,8 @@ curl -s localhost:8000/rag -H 'content-type: application/json' \
   -d '{"question": "¿Cuánto tiempo es válida una declaración de origen en el acuerdo con Japón?"}'
 ```
 
+There is a ready-made request for each endpoint in [`examples/`](examples/).
+
 For development, without Docker:
 
 ```bash
@@ -175,7 +177,18 @@ My part (see the commit history):
   - the comparison of models, memory and `CodeAgent`.
 - The demo and the final write-up of the results.
 
-**Next:** scaling ARCA into a multi-agent system (LangGraph, 27B model) and measuring whether it actually beats a single agent on accuracy, cost and latency.
+## Follow-up: Origo
+
+ARCA is a single agent on a 1.7B model. We then rebuilt it as a multi-agent system,
+**[Origo](https://github.com/jaymanatee/origo)**
+([landing page](https://jaymanatee.github.io/origo/)): a LangGraph graph where the code, not the
+model, decides the order of the steps, running on a 27B model and measured on the same 20-task
+benchmark.
+
+The result was not the one we expected. With the same 27B model, a single agent solved **95%** of
+the tasks and the multi-agent graph **83%**. The graph used 39% fewer tokens and guarantees by
+construction that no statement is issued without an evaluation, the checks and the user's
+confirmation. ARCA, on its 1.7B model, solves 55–60%.
 
 ## License and sources
 

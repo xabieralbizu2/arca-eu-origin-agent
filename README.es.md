@@ -45,7 +45,7 @@ explicar el resultado.
  
 ## Demo
  
-![Demo de ARCA](demo.gif)
+![Demo de ARCA](docs/demo.gif)
 
 Con la API levantada (ver más abajo), `demo.py` recorre las cuatro fases en la terminal, en
 castellano y contra la API de verdad:
@@ -153,6 +153,8 @@ Ejemplo:
 curl -s localhost:8000/rag -H 'content-type: application/json' \
   -d '{"question": "¿Cuánto tiempo es válida una declaración de origen en el acuerdo con Japón?"}'
 ```
+
+En [`examples/`](examples/) hay una petición lista para cada endpoint.
  
 Para desarrollo, sin Docker:
  
@@ -197,6 +199,20 @@ automático, y con él se puede entrenar por refuerzo y medir sin anotar nada a 
 - Enrique Fernández-Baíllo Rodríguez de Tembleque
 - Jacobo Banús Bertram
 - Xabier Albizu Arias
+## Continuación: Origo
+
+ARCA es un solo agente sobre un modelo de 1,7B. Después lo rehicimos como un sistema
+multiagente, **[Origo](https://github.com/jaymanatee/origo)**
+([página](https://jaymanatee.github.io/origo/)): un grafo de LangGraph en el que el orden de los
+pasos lo decide el código, no el modelo, sobre un modelo de 27B y medido con el mismo banco de 20
+tareas.
+
+El resultado no fue el que esperábamos. Con el mismo modelo de 27B, un solo agente resolvió el
+**95 %** de las tareas y el grafo multiagente el **83 %**. El grafo gastó un 39 % menos de tokens y
+garantiza por construcción que no se emite ninguna declaración sin evaluar, sin las
+comprobaciones y sin la confirmación del usuario. ARCA, con su modelo de 1,7B, resuelve el
+55–60 %.
+
 ## Licencia y fuentes
  
 Los textos legales provienen de EUR-Lex y de la Comisión Europea (Decisión 2011/833/UE,
