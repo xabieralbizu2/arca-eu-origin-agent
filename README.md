@@ -13,7 +13,7 @@
 - **Safety in code, not in the prompt.** The verdict always comes from a deterministic rules engine, never from the LLM, and guardrails in a hand-written tool loop took false statements on origin from 4 in the first version to 0 on the benchmark.
 - **A counter-intuitive result.** The model trained to reason was the worst agent: 15%, against 52% for the untrained model. What made a good agent was a tool-use SFT on top, plus guardrails and a knowledge router: from 40% to 60% on a 20-task benchmark.
 
-Team project for the *Deep Generative Models* course of the M.S. in Artificial Intelligence at ICAI (Universidad Pontificia Comillas), 2026. This is my fork of the team repository [jaymanatee/DGM-Eduardov2](https://github.com/jaymanatee/DGM-Eduardov2); see [Team and my contribution](#team-and-my-contribution). *[Versión en castellano](README.es.md)*
+This is my fork of the team repository [jaymanatee/DGM-Eduardov2](https://github.com/jaymanatee/DGM-Eduardov2); see [Team and my contribution](#team-and-my-contribution). *[Versión en castellano](README.es.md)*
 
 ---
 
@@ -186,7 +186,6 @@ My part (see the commit history):
   - the evaluation and analysis tooling;
   - the fixes to the loop (guardrails) and the knowledge router, which took the agent from 40% to 60%;
   - the comparison of models, memory and `CodeAgent`.
-- The demo and the final write-up of the results.
 
 ## Follow-up: Origo
 
